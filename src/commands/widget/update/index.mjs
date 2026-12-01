@@ -52,6 +52,12 @@ export default class WidgetUpdate extends Command {
     "thank-you-template": Flags.string({
       description: "set the thank you template",
       helpValue: "<template name>",
+      exclusive: ["remove-thank-you-template"],
+    }),
+    "remove-thank-you-template": Flags.boolean({
+      description: "remove the thank you template (use the default one)",
+      default: false,
+      exclusive: ["thank-you-template"],
     }),
     "duplicate-template": Flags.string({
       description: "set the template for duplicate actions",
@@ -109,6 +115,7 @@ export default class WidgetUpdate extends Command {
       "confirm-optin": confirmOptIn,
       "confirm-action": confirmAction,
       "thank-you-template": thankYouTemplate,
+      "remove-thank-you-template": removeThankYouTemplate,
       "dry-run": dryRun,
     } = flags;
 
@@ -133,6 +140,7 @@ export default class WidgetUpdate extends Command {
       name: rename ?? rename,
       locale: locale ?? locale,
       ...(thankYouTemplate && { thankYouTemplate }),
+      ...(removeThankYouTemplate && { thankYouTemplate: null }),
       ...(duplicateTemplate && { duplicateTemplate }),
     };
 
