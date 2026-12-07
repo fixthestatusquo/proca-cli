@@ -22,8 +22,18 @@ export default class WidgetRebuild extends Command {
   };
 
   rebuild = async ({ widget, timestamp = new Date().toISOString() }) => {
-    //
-    const data = merge(widget, { config: { layout: { update: timestamp } } });
+    // widget list returns the config as a JSON string, merging into a string would wipe it
+    const config =
+      typeof widget.config === "string"
+        ? JSON.parse(widget.config)
+        : widget.config;
+    if (!config || typeof config !== "object") {
+      throw new Error(`widget ${widget.id}: config missing, not rebuilding`);
+    }
+    const data = merge(
+      { ...widget, config },
+      { config: { layout: { update: timestamp } } },
+    );
 
     const PushWidgetDocument = gql`
 mutation updateActionPage($id: Int!, $config: Json!) {
