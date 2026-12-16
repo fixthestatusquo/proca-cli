@@ -4504,6 +4504,43 @@
             },
             "isDeprecated": false,
             "deprecationReason": null
+          },
+          {
+            "name": "transactionalEmails",
+            "description": "Transactional email settings that apply here, most specific level first\n(action page, campaign, page's org). Only levels with a stored setting appear.",
+            "args": [
+              {
+                "name": "select",
+                "description": null,
+                "type": {
+                  "kind": "INPUT_OBJECT",
+                  "name": "SelectTransactionalEmail",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": null,
+                "kind": "LIST",
+                "ofType": {
+                  "name": null,
+                  "kind": "NON_NULL",
+                  "ofType": {
+                    "name": "TransactionalEmail",
+                    "kind": "OBJECT",
+                    "ofType": null
+                  }
+                }
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
           }
         ],
         "inputFields": null,
@@ -4831,6 +4868,43 @@
                 "name": "String",
                 "kind": "SCALAR",
                 "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "transactionalEmails",
+            "description": "Transactional email settings that apply here, most specific level first\n(campaign, org). Only levels with a stored setting appear.",
+            "args": [
+              {
+                "name": "select",
+                "description": null,
+                "type": {
+                  "kind": "INPUT_OBJECT",
+                  "name": "SelectTransactionalEmail",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": null,
+                "kind": "LIST",
+                "ofType": {
+                  "name": null,
+                  "kind": "NON_NULL",
+                  "ofType": {
+                    "name": "TransactionalEmail",
+                    "kind": "OBJECT",
+                    "ofType": null
+                  }
+                }
               }
             },
             "isDeprecated": false,
@@ -5202,6 +5276,108 @@
             "deprecationReason": null
           },
           {
+            "name": "transactionalEmail",
+            "description": "One stored transactional email setting of this org (no inheritance),\npicked by id, or by role on the org, a campaign (campaignName) or an\naction page (actionPageId).",
+            "args": [
+              {
+                "name": "actionPageId",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "campaignName",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "id",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "role",
+                "description": null,
+                "type": {
+                  "kind": "ENUM",
+                  "name": "TransactionalEmailRole",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "TransactionalEmail",
+                "kind": "OBJECT",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "transactionalEmails",
+            "description": "Transactional email settings that apply here, most specific level first\n(org). Only levels with a stored setting appear.",
+            "args": [
+              {
+                "name": "select",
+                "description": null,
+                "type": {
+                  "kind": "INPUT_OBJECT",
+                  "name": "SelectTransactionalEmail",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": null,
+                "kind": "LIST",
+                "ofType": {
+                  "name": null,
+                  "kind": "NON_NULL",
+                  "ofType": {
+                    "name": "TransactionalEmail",
+                    "kind": "OBJECT",
+                    "ofType": null
+                  }
+                }
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "users",
             "description": "Users of this org",
             "args": [],
@@ -5273,7 +5449,7 @@
           },
           {
             "name": "externalId",
-            "description": "unique external_id of target, used to upsert target",
+            "description": "external_id of target, unique within the campaign, used to upsert target",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -5380,6 +5556,22 @@
           {
             "name": "customActionDeliver",
             "description": "Should proca put action in custom delivery queue, so an external service can sync it?",
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "Boolean",
+                "kind": "SCALAR",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "customActionDeliverTarget",
+            "description": "Should proca add external ids of the MTT targets to delivered actions? Only works together with customActionDeliver",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -6150,7 +6342,7 @@
           },
           {
             "name": "externalId",
-            "description": "unique external_id of target, used to upsert target",
+            "description": "external_id of target, unique within the campaign, used to upsert target",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -7128,6 +7320,95 @@
             "deprecationReason": null
           },
           {
+            "name": "addTransactionalEmail",
+            "description": "Add a transactional email setting for a role on an org, a campaign\n(campaignName) or an action page (actionPageId). The campaign or page\nmust belong to the org. Fails if the role is already set there; use\nupdateTransactionalEmail.",
+            "args": [
+              {
+                "name": "actionPageId",
+                "description": "Set it on this action page of the org",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "campaignName",
+                "description": "Set it on this campaign of the org",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "input",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "TransactionalEmailInput",
+                    "kind": "INPUT_OBJECT",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "orgName",
+                "description": "Org that owns the setting (and the campaign or page)",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "String",
+                    "kind": "SCALAR",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "role",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "TransactionalEmailRole",
+                    "kind": "ENUM",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "TransactionalEmail",
+                "kind": "OBJECT",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "copyActionPage",
             "description": "Adds a new Action Page based on another Action Page. Intended to be used to\ncreate a partner action page based off lead's one. Copies: campaign, locale, config, delivery flag",
             "args": [
@@ -7507,6 +7788,87 @@
               "kind": "OBJECT",
               "name": "DeleteUserResult",
               "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "deleteTransactionalEmail",
+            "description": "Delete a transactional email setting (its level goes back to inheriting),\npicked by id, or by role on the org, a campaign or an action page.",
+            "args": [
+              {
+                "name": "actionPageId",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "campaignName",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "id",
+                "description": "Pick the setting by id...",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "orgName",
+                "description": "Org that owns the setting",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "String",
+                    "kind": "SCALAR",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "role",
+                "description": "...or by role, on the org or on campaignName / actionPageId",
+                "type": {
+                  "kind": "ENUM",
+                  "name": "TransactionalEmailRole",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "Status",
+                "kind": "ENUM",
+                "ofType": null
+              }
             },
             "isDeprecated": false,
             "deprecationReason": null
@@ -8225,6 +8587,18 @@
                 "deprecationReason": null
               },
               {
+                "name": "customActionDeliverTarget",
+                "description": "Should proca add external ids of the MTT targets to delivered actions? Only works together with customActionDeliver",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
                 "name": "customEventDeliver",
                 "description": "Should proca put events in custom delivery queue, so an external service can sync it?",
                 "type": {
@@ -8439,6 +8813,172 @@
               "name": null,
               "ofType": {
                 "name": "ChangeUserStatus",
+                "kind": "OBJECT",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "updateTarget",
+            "description": "Update one target of a campaign. Address it by id, or by external_id and\ncampaign_id.\nEmails are merged by address, not replaced: listed emails are added or\nupdated (including their status), unlisted ones are left untouched.",
+            "args": [
+              {
+                "name": "campaignId",
+                "description": "Campaign of the target, required with external_id",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "externalId",
+                "description": "Target external_id (requires campaign_id)",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "id",
+                "description": "Target id",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "input",
+                "description": "Target attributes to change",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "TargetUpdateInput",
+                    "kind": "INPUT_OBJECT",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "PrivateTarget",
+                "kind": "OBJECT",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "updateTransactionalEmail",
+            "description": "Update a transactional email setting, picked by id, or by role on the org,\na campaign (campaignName) or an action page (actionPageId).",
+            "args": [
+              {
+                "name": "actionPageId",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "campaignName",
+                "description": null,
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "id",
+                "description": "Pick the setting by id...",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "input",
+                "description": null,
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "TransactionalEmailInput",
+                    "kind": "INPUT_OBJECT",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "orgName",
+                "description": "Org that owns the setting",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "name": "String",
+                    "kind": "SCALAR",
+                    "ofType": null
+                  }
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "role",
+                "description": "...or by role, on the org or on campaignName / actionPageId",
+                "type": {
+                  "kind": "ENUM",
+                  "name": "TransactionalEmailRole",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "TransactionalEmail",
                 "kind": "OBJECT",
                 "ofType": null
               }
@@ -9367,6 +9907,55 @@
             "deprecationReason": null
           },
           {
+            "name": "target",
+            "description": "Get one MTT target of a campaign, by id, or by external_id and campaign_id",
+            "args": [
+              {
+                "name": "campaignId",
+                "description": "Campaign of the target, required with external_id",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Int",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "externalId",
+                "description": "Get by target external_id (requires campaign_id)",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              },
+              {
+                "name": "id",
+                "description": "Get by target id",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                },
+                "defaultValue": null,
+                "isDeprecated": false,
+                "deprecationReason": null
+              }
+            ],
+            "type": {
+              "kind": "INTERFACE",
+              "name": "Target",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "users",
             "description": "Select users from this instnace. Requires a manage users admin permission.",
             "args": [
@@ -9571,6 +10160,30 @@
             "type": {
               "kind": "ENUM",
               "name": "ServiceName",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "INPUT_OBJECT",
+        "name": "SelectTransactionalEmail",
+        "description": null,
+        "isOneOf": false,
+        "fields": null,
+        "inputFields": [
+          {
+            "name": "role",
+            "description": null,
+            "type": {
+              "kind": "ENUM",
+              "name": "TransactionalEmailRole",
               "ofType": null
             },
             "defaultValue": null,
@@ -10109,7 +10722,7 @@
           },
           {
             "name": "externalId",
-            "description": "unique external_id of target, used to upsert target",
+            "description": "external_id of target, unique within the campaign, used to upsert target",
             "args": [],
             "type": {
               "kind": "NON_NULL",
@@ -10274,6 +10887,18 @@
             "defaultValue": null,
             "isDeprecated": false,
             "deprecationReason": null
+          },
+          {
+            "name": "emailStatus",
+            "description": "The status of email (normal or bouncing etc)",
+            "type": {
+              "kind": "ENUM",
+              "name": "EmailStatus",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
           }
         ],
         "interfaces": null,
@@ -10301,7 +10926,7 @@
           },
           {
             "name": "emails",
-            "description": "Email list of this target",
+            "description": "Full email list of this target. Existing emails not listed here are set to\nINACTIVE (not deleted). A BOUNCE, BLOCKED, SPAM or UNSUB status is kept even\nif the email is listed. Omit the field to leave the emails untouched.",
             "type": {
               "kind": "LIST",
               "name": null,
@@ -10321,7 +10946,7 @@
           },
           {
             "name": "externalId",
-            "description": "unique external_id of target, used to upsert target",
+            "description": "external_id of target, unique within the campaign, used to upsert target",
             "type": {
               "kind": "NON_NULL",
               "name": null,
@@ -10329,6 +10954,86 @@
                 "name": "String",
                 "kind": "SCALAR",
                 "ofType": null
+              }
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "fields",
+            "description": "Custom fields, stringified json",
+            "type": {
+              "kind": "SCALAR",
+              "name": "Json",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "locale",
+            "description": "Locale of this target (in which language do they read emails?)",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "name",
+            "description": "Name of target",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "INPUT_OBJECT",
+        "name": "TargetUpdateInput",
+        "description": null,
+        "isOneOf": false,
+        "fields": null,
+        "inputFields": [
+          {
+            "name": "area",
+            "description": "Area of the target",
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "emails",
+            "description": "Email list of this target. Emails are matched by address: the ones listed\nare added or updated (including their status), the ones not listed are left\nuntouched. To retire an email set its emailStatus to INACTIVE.",
+            "type": {
+              "kind": "LIST",
+              "name": null,
+              "ofType": {
+                "name": null,
+                "kind": "NON_NULL",
+                "ofType": {
+                  "name": "TargetEmailInput",
+                  "kind": "INPUT_OBJECT",
+                  "ofType": null
+                }
               }
             },
             "defaultValue": null,
@@ -10522,6 +11227,318 @@
         ],
         "interfaces": null,
         "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "OBJECT",
+        "name": "TransactionalEmail",
+        "description": "A transactional email setting stored at one level. Null fields inherit\nfrom the next level (action page -> campaign -> org).",
+        "isOneOf": null,
+        "fields": [
+          {
+            "name": "config",
+            "description": "Settings for this role (e.g. reminder delay_hours), each key inherited separately",
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Json",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "id",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "Int",
+                "kind": "SCALAR",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "level",
+            "description": "Where this setting is stored",
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "TransactionalEmailLevel",
+                "kind": "ENUM",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "mechanism",
+            "description": "How the email is sent, null = inherit",
+            "args": [],
+            "type": {
+              "kind": "ENUM",
+              "name": "TransactionalEmailMechanism",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "role",
+            "description": null,
+            "args": [],
+            "type": {
+              "kind": "NON_NULL",
+              "name": null,
+              "ofType": {
+                "name": "TransactionalEmailRole",
+                "kind": "ENUM",
+                "ofType": null
+              }
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "state",
+            "description": "On or off, null = inherit",
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "templateRef",
+            "description": "Template name, null = inherit",
+            "args": [],
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "inputFields": null,
+        "interfaces": [],
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "INPUT_OBJECT",
+        "name": "TransactionalEmailInput",
+        "description": "Fields to set. A field left out keeps its value, null means inherit.",
+        "isOneOf": false,
+        "fields": null,
+        "inputFields": [
+          {
+            "name": "config",
+            "description": "JSON object, e.g. {\"delay_hours\": 48}",
+            "type": {
+              "kind": "SCALAR",
+              "name": "Json",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "mechanism",
+            "description": null,
+            "type": {
+              "kind": "ENUM",
+              "name": "TransactionalEmailMechanism",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "state",
+            "description": null,
+            "type": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "templateRef",
+            "description": null,
+            "type": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            },
+            "defaultValue": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "interfaces": null,
+        "enumValues": null,
+        "possibleTypes": null
+      },
+      {
+        "kind": "ENUM",
+        "name": "TransactionalEmailLevel",
+        "description": null,
+        "isOneOf": null,
+        "fields": null,
+        "inputFields": null,
+        "interfaces": null,
+        "enumValues": [
+          {
+            "name": "ACTION_PAGE",
+            "description": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "CAMPAIGN",
+            "description": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "ORG",
+            "description": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "possibleTypes": null
+      },
+      {
+        "kind": "ENUM",
+        "name": "TransactionalEmailMechanism",
+        "description": null,
+        "isOneOf": null,
+        "fields": null,
+        "inputFields": null,
+        "interfaces": null,
+        "enumValues": [
+          {
+            "name": "EXTERNAL_QUEUE",
+            "description": "No email, the action goes to the custom queue (supporter_confirm only)",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "OWN_TEMPLATE",
+            "description": "Template of the org sending the email",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "SYSTEM_TEMPLATE",
+            "description": "Template of the instance org",
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
+        "possibleTypes": null
+      },
+      {
+        "kind": "ENUM",
+        "name": "TransactionalEmailRole",
+        "description": null,
+        "isOneOf": null,
+        "fields": null,
+        "inputFields": null,
+        "interfaces": null,
+        "enumValues": [
+          {
+            "name": "ADD_PARTNER",
+            "description": "Instance org only",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "ADD_STAFFER",
+            "description": "Instance org only",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "DOUBLE_OPTIN",
+            "description": "Thank you email to opt-ins only (with the double opt-in link)",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "DUPLICATE",
+            "description": "Sent to supporters who sign again",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "JOIN_CAMPAIGN",
+            "description": "Instance org only",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "LAUNCH_PAGE",
+            "description": "Instance org only",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "SUPPORTER_CONFIRM",
+            "description": "Asks the supporter to confirm their signature (the action is held until they do)",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "SUPPORTER_CONFIRM_REMINDER1",
+            "description": "First reminder to confirm",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "SUPPORTER_CONFIRM_REMINDER2",
+            "description": "Second reminder to confirm",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "THANK_YOU",
+            "description": "Thank you email to every supporter",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "USER_CONFIRM_EMAIL",
+            "description": "Instance org only",
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "USER_RESET_PASSWORD",
+            "description": "Instance org only",
+            "isDeprecated": false,
+            "deprecationReason": null
+          }
+        ],
         "possibleTypes": null
       },
       {

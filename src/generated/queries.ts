@@ -822,6 +822,16 @@ export type PrivateActionPage = ActionPage & {
   thankYouTemplate?: Maybe<Scalars['String']['output']>;
   /** A reference to thank you email template of this ActionPage */
   thankYouTemplateRef?: Maybe<Scalars['String']['output']>;
+  /**
+   * Transactional email settings that apply here, most specific level first
+   * (action page, campaign, page's org). Only levels with a stored setting appear.
+   */
+  transactionalEmails: Array<TransactionalEmail>;
+};
+
+
+export type PrivateActionPageTransactionalEmailsArgs = {
+  select?: InputMaybe<SelectTransactionalEmail>;
 };
 
 export type PrivateCampaign = Campaign & {
@@ -867,12 +877,22 @@ export type PrivateCampaign = Campaign & {
   targets?: Maybe<Array<Maybe<Target>>>;
   /** Full, official name of the campaign */
   title: Scalars['String']['output'];
+  /**
+   * Transactional email settings that apply here, most specific level first
+   * (campaign, org). Only levels with a stored setting appear.
+   */
+  transactionalEmails: Array<TransactionalEmail>;
 };
 
 
 export type PrivateCampaignActionsArgs = {
   actionType: Scalars['String']['input'];
   limit?: Scalars['Int']['input'];
+};
+
+
+export type PrivateCampaignTransactionalEmailsArgs = {
+  select?: InputMaybe<SelectTransactionalEmail>;
 };
 
 export type PrivateOrg = Org & {
@@ -903,6 +923,17 @@ export type PrivateOrg = Org & {
   services: Array<Maybe<Service>>;
   /** Organisation title (human readable name) */
   title: Scalars['String']['output'];
+  /**
+   * One stored transactional email setting of this org (no inheritance),
+   * picked by id, or by role on the org, a campaign (campaignName) or an
+   * action page (actionPageId).
+   */
+  transactionalEmail: TransactionalEmail;
+  /**
+   * Transactional email settings that apply here, most specific level first
+   * (org). Only levels with a stored setting appear.
+   */
+  transactionalEmails: Array<TransactionalEmail>;
   /** Users of this org */
   users: Array<Maybe<OrgUser>>;
 };
@@ -943,13 +974,26 @@ export type PrivateOrgServicesArgs = {
   select?: InputMaybe<SelectService>;
 };
 
+
+export type PrivateOrgTransactionalEmailArgs = {
+  actionPageId?: InputMaybe<Scalars['Int']['input']>;
+  campaignName?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  role?: InputMaybe<TransactionalEmailRole>;
+};
+
+
+export type PrivateOrgTransactionalEmailsArgs = {
+  select?: InputMaybe<SelectTransactionalEmail>;
+};
+
 export type PrivateTarget = Target & {
   __typename?: 'PrivateTarget';
   /** Area of the target */
   area?: Maybe<Scalars['String']['output']>;
   /** Email list of this target */
   emails: Array<Maybe<TargetEmail>>;
-  /** unique external_id of target, used to upsert target */
+  /** external_id of target, unique within the campaign, used to upsert target */
   externalId: Scalars['String']['output'];
   /** Custom fields, stringified json */
   fields?: Maybe<Scalars['Json']['output']>;
@@ -966,6 +1010,8 @@ export type Processing = {
   customActionConfirm: Scalars['Boolean']['output'];
   /** Should proca put action in custom delivery queue, so an external service can sync it? */
   customActionDeliver: Scalars['Boolean']['output'];
+  /** Should proca add external ids of the MTT targets to delivered actions? Only works together with customActionDeliver */
+  customActionDeliverTarget: Scalars['Boolean']['output'];
   /** Should proca put events in custom delivery queue, so an external service can sync it? */
   customEventDeliver: Scalars['Boolean']['output'];
   /** Should proca put action in a custom queue, so an external service can do this? */
@@ -1087,7 +1133,7 @@ export type PublicTarget = Target & {
   __typename?: 'PublicTarget';
   /** Area of the target */
   area?: Maybe<Scalars['String']['output']>;
-  /** unique external_id of target, used to upsert target */
+  /** external_id of target, unique within the campaign, used to upsert target */
   externalId: Scalars['String']['output'];
   /** Custom fields, stringified json */
   fields?: Maybe<Scalars['Json']['output']>;
@@ -1153,6 +1199,13 @@ export type RootMutationType = {
   /** Stripe API - add a stripe subscription, when donating to the action page specified by id */
   addStripeSubscription: Scalars['Json']['output'];
   /**
+   * Add a transactional email setting for a role on an org, a campaign
+   * (campaignName) or an action page (actionPageId). The campaign or page
+   * must belong to the org. Fails if the role is already set there; use
+   * updateTransactionalEmail.
+   */
+  addTransactionalEmail: TransactionalEmail;
+  /**
    * Adds a new Action Page based on another Action Page. Intended to be used to
    * create a partner action page based off lead's one. Copies: campaign, locale, config, delivery flag
    */
@@ -1180,6 +1233,11 @@ export type RootMutationType = {
   /** Delete an org */
   deleteOrg: Status;
   deleteOrgUser?: Maybe<DeleteUserResult>;
+  /**
+   * Delete a transactional email setting (its level goes back to inheriting),
+   * picked by id, or by role on the org, a campaign or an action page.
+   */
+  deleteTransactionalEmail: Status;
   /** Generate a new encryption key in org */
   generateKey: KeyWithPrivate;
   /** Invite an user to org by email (can be not yet user!) */
@@ -1213,6 +1271,18 @@ export type RootMutationType = {
   /** Update org processing settings */
   updateOrgProcessing: PrivateOrg;
   updateOrgUser: ChangeUserStatus;
+  /**
+   * Update one target of a campaign. Address it by id, or by external_id and
+   * campaign_id.
+   * Emails are merged by address, not replaced: listed emails are added or
+   * updated (including their status), unlisted ones are left untouched.
+   */
+  updateTarget: PrivateTarget;
+  /**
+   * Update a transactional email setting, picked by id, or by role on the org,
+   * a campaign (campaignName) or an action page (actionPageId).
+   */
+  updateTransactionalEmail: TransactionalEmail;
   /** Update (current) user details */
   updateUser: User;
   /**
@@ -1330,6 +1400,15 @@ export type RootMutationTypeAddStripeSubscriptionArgs = {
 };
 
 
+export type RootMutationTypeAddTransactionalEmailArgs = {
+  actionPageId?: InputMaybe<Scalars['Int']['input']>;
+  campaignName?: InputMaybe<Scalars['String']['input']>;
+  input: TransactionalEmailInput;
+  orgName: Scalars['String']['input'];
+  role: TransactionalEmailRole;
+};
+
+
 export type RootMutationTypeCopyActionPageArgs = {
   fromName: Scalars['String']['input'];
   name: Scalars['String']['input'];
@@ -1376,6 +1455,15 @@ export type RootMutationTypeDeleteOrgArgs = {
 export type RootMutationTypeDeleteOrgUserArgs = {
   email: Scalars['String']['input'];
   orgName: Scalars['String']['input'];
+};
+
+
+export type RootMutationTypeDeleteTransactionalEmailArgs = {
+  actionPageId?: InputMaybe<Scalars['Int']['input']>;
+  campaignName?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  orgName: Scalars['String']['input'];
+  role?: InputMaybe<TransactionalEmailRole>;
 };
 
 
@@ -1464,6 +1552,7 @@ export type RootMutationTypeUpdateOrgArgs = {
 export type RootMutationTypeUpdateOrgProcessingArgs = {
   customActionConfirm?: InputMaybe<Scalars['Boolean']['input']>;
   customActionDeliver?: InputMaybe<Scalars['Boolean']['input']>;
+  customActionDeliverTarget?: InputMaybe<Scalars['Boolean']['input']>;
   customEventDeliver?: InputMaybe<Scalars['Boolean']['input']>;
   customSupporterConfirm?: InputMaybe<Scalars['Boolean']['input']>;
   detailBackend?: InputMaybe<ServiceName>;
@@ -1483,6 +1572,24 @@ export type RootMutationTypeUpdateOrgProcessingArgs = {
 export type RootMutationTypeUpdateOrgUserArgs = {
   input: OrgUserInput;
   orgName: Scalars['String']['input'];
+};
+
+
+export type RootMutationTypeUpdateTargetArgs = {
+  campaignId?: InputMaybe<Scalars['Int']['input']>;
+  externalId?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['String']['input']>;
+  input: TargetUpdateInput;
+};
+
+
+export type RootMutationTypeUpdateTransactionalEmailArgs = {
+  actionPageId?: InputMaybe<Scalars['Int']['input']>;
+  campaignName?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['Int']['input']>;
+  input: TransactionalEmailInput;
+  orgName: Scalars['String']['input'];
+  role?: InputMaybe<TransactionalEmailRole>;
 };
 
 
@@ -1549,6 +1656,8 @@ export type RootQueryType = {
   exportActions: Array<Maybe<Action>>;
   /** Organization api (authenticated) */
   org: PrivateOrg;
+  /** Get one MTT target of a campaign, by id, or by external_id and campaign_id */
+  target?: Maybe<Target>;
   /** Select users from this instnace. Requires a manage users admin permission. */
   users: Array<User>;
 };
@@ -1619,6 +1728,13 @@ export type RootQueryTypeOrgArgs = {
 };
 
 
+export type RootQueryTypeTargetArgs = {
+  campaignId?: InputMaybe<Scalars['Int']['input']>;
+  externalId?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['String']['input']>;
+};
+
+
 export type RootQueryTypeUsersArgs = {
   select?: InputMaybe<SelectUser>;
 };
@@ -1654,6 +1770,10 @@ export type SelectKey = {
 
 export type SelectService = {
   name?: InputMaybe<ServiceName>;
+};
+
+export type SelectTransactionalEmail = {
+  role?: InputMaybe<TransactionalEmailRole>;
 };
 
 /** Criteria to filter users */
@@ -1763,7 +1883,7 @@ export type StripeSubscriptionInput = {
 export type Target = {
   /** Area of the target */
   area?: Maybe<Scalars['String']['output']>;
-  /** unique external_id of target, used to upsert target */
+  /** external_id of target, unique within the campaign, used to upsert target */
   externalId: Scalars['String']['output'];
   /** Custom fields, stringified json */
   fields?: Maybe<Scalars['Json']['output']>;
@@ -1787,15 +1907,38 @@ export type TargetEmail = {
 export type TargetEmailInput = {
   /** Email of target */
   email: Scalars['String']['input'];
+  /** The status of email (normal or bouncing etc) */
+  emailStatus?: InputMaybe<EmailStatus>;
 };
 
 export type TargetInput = {
   /** Area of the target */
   area?: InputMaybe<Scalars['String']['input']>;
-  /** Email list of this target */
+  /**
+   * Full email list of this target. Existing emails not listed here are set to
+   * INACTIVE (not deleted). A BOUNCE, BLOCKED, SPAM or UNSUB status is kept even
+   * if the email is listed. Omit the field to leave the emails untouched.
+   */
   emails?: InputMaybe<Array<TargetEmailInput>>;
-  /** unique external_id of target, used to upsert target */
+  /** external_id of target, unique within the campaign, used to upsert target */
   externalId: Scalars['String']['input'];
+  /** Custom fields, stringified json */
+  fields?: InputMaybe<Scalars['Json']['input']>;
+  /** Locale of this target (in which language do they read emails?) */
+  locale?: InputMaybe<Scalars['String']['input']>;
+  /** Name of target */
+  name?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type TargetUpdateInput = {
+  /** Area of the target */
+  area?: InputMaybe<Scalars['String']['input']>;
+  /**
+   * Email list of this target. Emails are matched by address: the ones listed
+   * are added or updated (including their status), the ones not listed are left
+   * untouched. To retire an email set its emailStatus to INACTIVE.
+   */
+  emails?: InputMaybe<Array<TargetEmailInput>>;
   /** Custom fields, stringified json */
   fields?: InputMaybe<Scalars['Json']['input']>;
   /** Locale of this target (in which language do they read emails?) */
@@ -1822,6 +1965,77 @@ export type TrackingInput = {
   medium?: InputMaybe<Scalars['String']['input']>;
   source?: InputMaybe<Scalars['String']['input']>;
 };
+
+/**
+ * A transactional email setting stored at one level. Null fields inherit
+ * from the next level (action page -> campaign -> org).
+ */
+export type TransactionalEmail = {
+  __typename?: 'TransactionalEmail';
+  /** Settings for this role (e.g. reminder delay_hours), each key inherited separately */
+  config?: Maybe<Scalars['Json']['output']>;
+  id: Scalars['Int']['output'];
+  /** Where this setting is stored */
+  level: TransactionalEmailLevel;
+  /** How the email is sent, null = inherit */
+  mechanism?: Maybe<TransactionalEmailMechanism>;
+  role: TransactionalEmailRole;
+  /** On or off, null = inherit */
+  state?: Maybe<Scalars['Boolean']['output']>;
+  /** Template name, null = inherit */
+  templateRef?: Maybe<Scalars['String']['output']>;
+};
+
+/** Fields to set. A field left out keeps its value, null means inherit. */
+export type TransactionalEmailInput = {
+  /** JSON object, e.g. {"delay_hours": 48} */
+  config?: InputMaybe<Scalars['Json']['input']>;
+  mechanism?: InputMaybe<TransactionalEmailMechanism>;
+  state?: InputMaybe<Scalars['Boolean']['input']>;
+  templateRef?: InputMaybe<Scalars['String']['input']>;
+};
+
+export enum TransactionalEmailLevel {
+  ActionPage = 'ACTION_PAGE',
+  Campaign = 'CAMPAIGN',
+  Org = 'ORG'
+}
+
+export enum TransactionalEmailMechanism {
+  /** No email, the action goes to the custom queue (supporter_confirm only) */
+  ExternalQueue = 'EXTERNAL_QUEUE',
+  /** Template of the org sending the email */
+  OwnTemplate = 'OWN_TEMPLATE',
+  /** Template of the instance org */
+  SystemTemplate = 'SYSTEM_TEMPLATE'
+}
+
+export enum TransactionalEmailRole {
+  /** Instance org only */
+  AddPartner = 'ADD_PARTNER',
+  /** Instance org only */
+  AddStaffer = 'ADD_STAFFER',
+  /** Thank you email to opt-ins only (with the double opt-in link) */
+  DoubleOptin = 'DOUBLE_OPTIN',
+  /** Sent to supporters who sign again */
+  Duplicate = 'DUPLICATE',
+  /** Instance org only */
+  JoinCampaign = 'JOIN_CAMPAIGN',
+  /** Instance org only */
+  LaunchPage = 'LAUNCH_PAGE',
+  /** Asks the supporter to confirm their signature (the action is held until they do) */
+  SupporterConfirm = 'SUPPORTER_CONFIRM',
+  /** First reminder to confirm */
+  SupporterConfirmReminder1 = 'SUPPORTER_CONFIRM_REMINDER1',
+  /** Second reminder to confirm */
+  SupporterConfirmReminder2 = 'SUPPORTER_CONFIRM_REMINDER2',
+  /** Thank you email to every supporter */
+  ThankYou = 'THANK_YOU',
+  /** Instance org only */
+  UserConfirmEmail = 'USER_CONFIRM_EMAIL',
+  /** Instance org only */
+  UserResetPassword = 'USER_RESET_PASSWORD'
+}
 
 export type User = {
   __typename?: 'User';

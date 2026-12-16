@@ -23,6 +23,11 @@ export default class OrgCRM extends Command {
       description: "enable or disable the synchronisation queue",
       allowNo: true,
     }),
+    "target-ids": Flags.boolean({
+      description:
+        "add the external ids of the MTT targets to delivered actions (requires --synchronize)",
+      allowNo: true,
+    }),
   };
 
   fetch = async (params) => {
@@ -30,7 +35,7 @@ export default class OrgCRM extends Command {
       query GetOrg($name: String!) {
         org (name: $name) {
           id name title
-          processing { customActionDeliver }
+          processing { customActionDeliver customActionDeliverTarget }
         }
       }
     `;
@@ -40,20 +45,20 @@ export default class OrgCRM extends Command {
     return result.org;
   };
 
-  mutate = async (name, deliver) => {
+  mutate = async (name, deliver, targets) => {
     const Document = gql`
-mutation ($name: String!, $deliver: Boolean!) {
-  updateOrgProcessing (name: $name,customActionDeliver: $deliver) {
-    id, name, title, processing {customActionDeliver}
+mutation ($name: String!, $deliver: Boolean, $targets: Boolean) {
+  updateOrgProcessing (name: $name, customActionDeliver: $deliver, customActionDeliverTarget: $targets) {
+    id, name, title, processing {customActionDeliver customActionDeliverTarget}
   }
 }
     `;
-    console.log("deliver", deliver);
+    // undefined variables are omitted, so the API leaves those settings unchanged
     const result = await mutation(Document, {
       name: name,
       deliver: deliver,
+      targets: targets,
     });
-    console.log("deliver", deliver);
     return result.updateOrgProcessing;
   };
 
@@ -63,6 +68,7 @@ mutation ($name: String!, $deliver: Boolean!) {
       name: d.name,
       title: d.title,
       deliver: d.processing.customActionDeliver,
+      targetIds: d.processing.customActionDeliverTarget,
       queue: d.processing.customActionDeliver
         ? `cus.${d.id}.deliver`
         : "call with --synchronize to enable",
@@ -76,8 +82,17 @@ mutation ($name: String!, $deliver: Boolean!) {
 
   async run() {
     const { args, flags } = await this.parse();
-    if (typeof flags.synchronize === "boolean") {
-      const data = await this.mutate(flags.name, flags.synchronize);
+    if (
+      typeof flags.synchronize === "boolean" ||
+      typeof flags["target-ids"] === "boolean"
+    ) {
+      if (flags["target-ids"] && flags.synchronize === false)
+        this.warn("--target-ids only works together with --synchronize");
+      const data = await this.mutate(
+        flags.name,
+        flags.synchronize,
+        flags["target-ids"],
+      );
       return this.output(data);
     }
     const data = await this.fetch(flags);

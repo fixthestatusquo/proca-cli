@@ -68,6 +68,7 @@ export default class OrgGet extends Command {
     processing @include(if: $withProcessing) {
       customActionConfirm
       customActionDeliver
+      customActionDeliverTarget
       customEventDeliver
       customSupporterConfirm
       detailBackend
